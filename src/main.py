@@ -1,4 +1,4 @@
-"""Main entry point for Zhanna Notion Assistant."""
+"""Main entry point for Notion Knowledge Assistant."""
 
 import sys
 
@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 def main() -> None:
     """Run the bot."""
     logger.info("=" * 50)
-    logger.info("Zhanna Notion Assistant v2.0.0")
+    logger.info("Notion Knowledge Assistant v2.0.0")
     logger.info("=" * 50)
 
     try:

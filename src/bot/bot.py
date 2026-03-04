@@ -34,7 +34,7 @@ class NotionBot:
 
     async def start(self) -> None:
         """Start the bot."""
-        logger.info("Starting Zhanna Notion Assistant bot...")
+        logger.info("Starting Notion Knowledge Assistant bot...")
 
         # Pre-load Notion data
         try:

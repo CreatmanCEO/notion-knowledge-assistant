@@ -1,5 +1,5 @@
 [project]
-name = "zhanna-notion-assistant"
+name = "notion-knowledge-assistant"
 version = "2.0.0"
 description = "AI-powered Telegram bot for searching and querying Notion databases with OpenAI integration"
 authors = [
@@ -45,7 +45,7 @@ dev = [
 ]
 
 [project.scripts]
-zhanna-bot = "src.main:main"
+notion-assistant = "src.main:main"
 
 [build-system]
 requires = ["hatchling"]

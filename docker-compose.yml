@@ -1,11 +1,11 @@
 version: '3.8'
 
 services:
-  zhanna-bot:
+  notion-assistant:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: zhanna-notion-assistant
+    container_name: notion-knowledge-assistant
     restart: unless-stopped
     env_file:
       - .env

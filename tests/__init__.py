@@ -1,1 +1,1 @@
-"""Test suite for Zhanna Notion Assistant."""
+"""Test suite for Notion Knowledge Assistant."""

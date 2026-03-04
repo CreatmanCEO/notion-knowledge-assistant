@@ -64,7 +64,7 @@ class BotHandlers:
             return
 
         welcome_message = """
-🔍 *Привет! Я Zhanna Notion Assistant*
+🔍 *Привет! Я Notion Knowledge Assistant*
 
 Я помогу найти информацию в твоей базе знаний Notion и отвечу на вопросы.
 
@@ -96,7 +96,7 @@ _Начни с любого вопроса!_
             return
 
         help_text = """
-📚 *Справка по Zhanna Notion Assistant*
+📚 *Справка по Notion Knowledge Assistant*
 
 *Как задавать вопросы:*
 1. Просто напиши вопрос на естественном языке
