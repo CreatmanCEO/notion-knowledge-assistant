@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  zhanna-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zhanna-notion-assistant
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      # Optional: mount for development
+      # - ./src:/app/src:ro
+      - bot-logs:/app/logs
+    networks:
+      - bot-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  bot-network:
+    driver: bridge
+
+volumes:
+  bot-logs:
