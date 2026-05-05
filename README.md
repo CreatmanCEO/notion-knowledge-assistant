@@ -1,53 +1,31 @@
 # Notion Knowledge Assistant
 
-AI-powered Telegram bot for searching and querying personal Notion knowledge bases. Think of it as your own **NotebookLM** — but for Notion.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/CreatmanCEO/notion-knowledge-assistant?style=social)](https://github.com/CreatmanCEO/notion-knowledge-assistant/stargazers)
+[![Validate](https://github.com/CreatmanCEO/notion-knowledge-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/CreatmanCEO/notion-knowledge-assistant/actions/workflows/validate.yml)
+[![Status: Production](https://img.shields.io/badge/status-production-green)](#production-deployment)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
 
-## Background
+AI-powered Telegram bot that turns a Notion workspace into a queryable knowledge base. A self-hosted alternative to NotebookLM, built before NotebookLM existed.
 
-This project was originally created in early 2024 for a crisis psychologist and mental coach who needed a way to quickly search through her extensive knowledge base stored in Notion. The database contained text notes, PDF files, and e-books on psychology, coaching techniques, and therapeutic methods.
+## Why this exists
 
-At that time, Google's NotebookLM didn't exist yet, and there was no easy way to have an AI assistant that could:
-- Search through a personal Notion database
-- Understand context and nuance in queries
-- Provide answers with citations to original sources
+Built in early 2024 for a crisis psychologist with a Notion workspace full of psychology texts, PDFs, and case studies. She needed answers, not search results — "what does Linehan say about distress tolerance?" rather than `Ctrl+F`.
 
-This bot solved that problem by combining Notion's API with OpenAI's GPT models to create a "second brain" assistant.
+NotebookLM didn't exist yet. ChatGPT couldn't read her Notion. The bot bridged the gap: fuzzy search over the Notion database, then GPT-4 reads the matched pages and writes a structured answer with citations back to the original Notion URLs.
 
-## Features
+It is now in daily production use as **@ai_zhanna_assistant**.
 
-- **Natural Language Queries**: Ask questions in plain language (Russian & English)
-- **Smart Search**: Fuzzy matching with keyword extraction
-- **AI-Powered Answers**: GPT-4 analyzes content and provides structured responses
-- **Source Attribution**: Always links back to original Notion pages
-- **Document Support**: Handles text, PDF, and DOCX files in Notion
-- **Query Optimization**: Automatically refines searches for better results
-- **Caching**: Fast responses with intelligent caching
-- **Rate Limiting**: Built-in protection against API limits
+## Production deployment
 
-## Use Cases
+Live as **@ai_zhanna_assistant** — psychology / mental-health knowledge base from Жанны Травкиной's Notion. UI is in Russian, the bot is bilingual (RU/EN).
 
-- **Knowledge Workers**: Search through research notes and documentation
-- **Coaches & Therapists**: Quick access to techniques, methods, and case studies
-- **Students**: Query study materials and textbooks
-- **Writers**: Search through research and reference materials
-- **Anyone with a Notion knowledge base**: Turn your notes into a queryable AI assistant
+| Question | Answer | Cited context |
+|---|---|---|
+| ![query](docs/screenshots/01-zhanna-query.jpg) | ![answer](docs/screenshots/02-zhanna-answer.jpg) | ![context](docs/screenshots/03-zhanna-context.jpg) |
 
-## Architecture
-
-```
-notion-knowledge-assistant/
-├── src/
-│   ├── ai/           # OpenAI integration
-│   ├── bot/          # Telegram bot handlers
-│   ├── core/         # Configuration & logging
-│   ├── notion/       # Notion API client & search engine
-│   └── main.py       # Entry point
-├── tests/            # Test suite
-├── Dockerfile        # Container build
-└── docker-compose.yml
-```
-
-## How It Works
+## How it works
 
 ```
 ┌─────────────┐     ┌──────────────┐     ┌─────────────┐
@@ -60,66 +38,46 @@ notion-knowledge-assistant/
        │            │  AI Assistant│
        │            │   (OpenAI)   │
        │            └──────────────┘
-       │                   │
        ◀───────────────────┘
-         Structured Answer
-           with Sources
+        Structured answer + source links
 ```
 
-1. **User sends a question** via Telegram
-2. **Search Engine** performs fuzzy matching on Notion pages
-3. **Query Optimizer** refines search if needed
-4. **AI Assistant** analyzes found content and generates response
-5. **Response** is sent with source links
+1. User asks a natural-language question in Telegram (RU or EN)
+2. **Search engine** runs fuzzy matching across the Notion database (text pages, PDFs, DOCX)
+3. **Query optimizer** reformulates queries that don't match well
+4. **AI assistant** reads matched content and writes a structured answer
+5. Answer is sent back with links to the original Notion pages
 
-## Quick Start
+## Tech stack
 
-### Prerequisites
+| Layer | Tool |
+|-------|------|
+| Language | Python 3.11+ (full async) |
+| Telegram | python-telegram-bot v21 |
+| LLM | OpenAI SDK v1.x (default `gpt-4o-mini`) |
+| Notion | Notion API via `httpx` |
+| Search | RapidFuzz (fuzzy matching) |
+| Config | pydantic-settings |
+| Logging | structlog |
+| Container | Docker + docker-compose |
+| Tests | pytest |
 
-- Python 3.11+
-- Telegram Bot Token (from [@BotFather](https://t.me/BotFather))
-- OpenAI API Key
-- Notion Integration Token & Database ID
+## Quick start
 
-### Installation
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/CreatmanCEO/notion-knowledge-assistant.git
 cd notion-knowledge-assistant
-```
-
-2. Create virtual environment:
-```bash
 python -m venv .venv
-source .venv/bin/activate  # Linux/Mac
-# or
-.venv\Scripts\activate  # Windows
-```
-
-3. Install dependencies:
-```bash
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -e .
-```
-
-4. Configure environment:
-```bash
-cp .env.example .env
-# Edit .env with your API keys
-```
-
-5. Run the bot:
-```bash
+cp .env.example .env         # set tokens
 python -m src.main
 ```
 
-### Docker Deployment
+### Docker
 
 ```bash
-# Build and run
 docker-compose up -d
-
-# View logs
 docker-compose logs -f
 ```
 
@@ -131,66 +89,80 @@ docker-compose logs -f
 | `OPENAI_API_KEY` | OpenAI API key | Yes |
 | `NOTION_API_KEY` | Notion integration token | Yes |
 | `NOTION_DATABASE_ID` | Target Notion database ID | Yes |
-| `OPENAI_MODEL` | Model to use (default: gpt-4o-mini) | No |
-| `LOG_LEVEL` | Logging level (default: INFO) | No |
-| `CACHE_TTL` | Cache lifetime in seconds (default: 300) | No |
-| `FUZZY_MATCH_THRESHOLD` | Min match score 0-100 (default: 70) | No |
+| `OPENAI_MODEL` | Model name (default `gpt-4o-mini`) | No |
+| `LOG_LEVEL` | Logging level (default `INFO`) | No |
+| `CACHE_TTL` | Cache lifetime in seconds (default 300) | No |
+| `FUZZY_MATCH_THRESHOLD` | Min match score 0–100 (default 70) | No |
 
-## Bot Commands
+## Bot commands
 
 | Command | Description |
 |---------|-------------|
-| `/start` | Welcome message and instructions |
+| `/start` | Welcome message |
 | `/help` | Detailed help |
 | `/search <query>` | Direct search without AI processing |
 | `/refresh` | Reload data from Notion |
 | `/stats` | Database statistics |
 
-## Notion Setup
+## Notion setup
 
 1. Go to [Notion Integrations](https://www.notion.so/my-integrations)
-2. Create a new integration
-3. Copy the "Internal Integration Token"
-4. Open your Notion database
-5. Click "..." → "Add connections" → Select your integration
-6. Copy the Database ID from the URL:
-   ```
-   https://notion.so/workspace/DATABASE_ID?v=...
-   ```
+2. Create a new integration, copy the **Internal Integration Token**
+3. Open the target database, `...` → **Add connections** → select your integration
+4. Copy the Database ID from the URL: `https://notion.so/workspace/DATABASE_ID?v=...`
 
-## Tech Stack
+## Use cases
 
-- **Python 3.11+** with full async/await
-- **python-telegram-bot** v21 for Telegram integration
-- **OpenAI SDK** v1.x for GPT-4 integration
-- **httpx** for async HTTP requests
-- **Pydantic** for configuration management
-- **RapidFuzz** for fuzzy string matching
-- **structlog** for structured logging
-- **Docker** for containerization
+- Coaches, therapists, researchers — fast retrieval from a curated knowledge base
+- Knowledge workers — query research notes and documentation
+- Students — query textbooks and study materials
+- Writers — search through reference notes
 
 ## Development
 
 ```bash
-# Install dev dependencies
 pip install -e ".[dev]"
-
-# Run tests
 pytest
-
-# Code quality
 ruff check .
 mypy src
 ```
 
-## License
+## Limitations
 
-MIT License - see [LICENSE](LICENSE) for details.
+- Single-database scope per deployment; multi-workspace requires separate instances
+- OpenAI dependency — costs scale with traffic; quality degrades with cheaper models
+- Fuzzy search has no semantic embeddings (intentional — keeps cost predictable)
+- Notion API rate limits apply; `/refresh` is the manual recovery path
+- No user-level access control — everyone with the bot link sees the same data
+- Russian + English tested in production; other languages untested
+
+## Related — Claude Code ecosystem by the same author
+
+- [claude-code-antiregression-setup](https://github.com/CreatmanCEO/claude-code-antiregression-setup) — guard rails against regressions in Claude Code sessions
+- [ai-context-hierarchy](https://github.com/CreatmanCEO/ai-context-hierarchy) — Level 0/1/2 context layout for Claude projects
+- [claude-statusline](https://github.com/CreatmanCEO/claude-statusline) — status bar for Claude Code
+- [notebooklm-claude-workflows](https://github.com/CreatmanCEO/notebooklm-claude-workflows) — NotebookLM + Claude research loops
+- [webtest-orch](https://github.com/CreatmanCEO/webtest-orch) — universal e2e test orchestrator
+- [hydrowatch](https://github.com/CreatmanCEO/hydrowatch) — water/utility monitoring tooling
+- [lingua-companion](https://github.com/CreatmanCEO/lingua-companion) — voice-first English learning
+- [security-scanner](https://github.com/CreatmanCEO/security-scanner) — Telegram security scanning bot
+- [diabot](https://github.com/CreatmanCEO/diabot) — KBJU-by-photo bot for type 1 diabetes
+- [ghost-showcase](https://github.com/CreatmanCEO/ghost-showcase) — GHOST AI desktop overlay (paused)
+- [cc-janitor](https://github.com/CreatmanCEO/cc-janitor) — Claude Code workspace janitor (in active development)
 
 ## Author
 
-**CREATMAN** - [creatman.site](https://creatman.site)
+**Nick Podolyak**
+- GitHub: [@CreatmanCEO](https://github.com/CreatmanCEO)
+- Habr: [creatman](https://habr.com/ru/users/creatman/)
+- dev.to: [@creatman](https://dev.to/creatman)
+- Telegram: [@Creatman_it](https://t.me/Creatman_it)
+- Site: [creatman.site](https://creatman.site)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ---
 
-*Originally created as a personal project to help a friend. Now open-sourced for anyone who wants their own AI-powered knowledge assistant.*
+*Originally built for a friend. Open-sourced for anyone who wants their own AI-powered knowledge base.*
